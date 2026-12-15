@@ -8,6 +8,8 @@ board yet. The part list, pinouts, RF chain and board targets are in
 schematic to come. Do not turn its values into specifications until the KiCad
 files carry them.
 
+Incutec team agents: read `~/Incutec/AGENTS.md` (or `$INCUTEC_WORKSPACE/AGENTS.md`) first.
+
 ## Repo
 
 | | |
