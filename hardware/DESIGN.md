@@ -251,5 +251,3 @@ Third-party documents are linked at their source, not copied into this repositor
 | SKY85743-21 | [Skyworks product page](https://www.skyworksinc.com/Products/Front-end-Modules/SKY85743-21) |
 | NCP15XH103F03RC | [Murata product page](https://www.murata.com/en-global/products/productdetail?partno=NCP15XH103F03RC) |
 | RTC6705 datasheet (RichWave publishes none; LCSC copy) | [LCSC C913074](https://www.lcsc.com/datasheet/C913074.pdf) |
-
-`reference/datasheets/SKY85743-21_full_extraction.md` holds the SKY85743-21 pinout and specs extracted for this design.
