@@ -2,7 +2,6 @@
 
 Research note, 2026-08-24, second pass the same day after the MAX2871 datasheet was read in full and the market premise was re-checked.
 Tags: [P] primary source read directly, [I] inferred from primary data, [G] guess, unverified.
-Stock as of 2026-08-24 via jlcsearch.tscircuit.com (JLCPCB in-stock mirror).
 MAX2871 numbers in section 8 are from the datasheet 19-6547 Rev 2, mirrored at
 https://datasheet.lcsc.com/datasheet/pdf/7df3658eebf9adf710f9045737cdc8ae.pdf (analog.com blocks non-browser fetches). [P]
 
@@ -76,15 +75,8 @@ Richwave "Wireless Video/Audio" product list (richwave.com.tw blocks bots; mirro
 - Reddit r/AskElectronics Feb 2026 "Alternative chips to the RTC6705": asked, no alternative offered. [P]
 - LCSC RF-modulator category (126 parts): nothing above 5 GHz except IQ modulators. DigiKey: no RTC6705. [P]
 
-Availability 2026-08-24 [P]:
 
-| Source | Part | Stock |
-|---|---|---|
-| LCSC C913074 (QFN-40-EP 6x6) https://www.lcsc.com/product-detail/C913074.html | RTC6705 | 0, "notify me" |
-| JLCPCB parts | C913074 | 0, pre-order |
-| jlcsearch in-stock index | RTC6705, RTC67* | not present |
-
-No authorised distributor stock was found. Lifecycle "Active" per Avaq aggregator, Richwave still lists it [P]. Single source, fabless Taiwan, no second source [I].
+No authorised distributor carries it. Lifecycle "Active" per Avaq aggregator, Richwave still lists it [P]. Single source, fabless Taiwan, no second source [I].
 
 Consequence: the question asked is how to build without it, so the rest is about a discrete synthesiser.
 
@@ -112,23 +104,23 @@ The RTC6705 is itself "direct VCO modulation through a slow loop": PFD 20 kHz, l
 - Fractional-N sigma-delta spurs land at PFD-related offsets; with PFD >= 10 MHz they are outside the 21 MHz channel. Integer-N with a 1 MHz PFD (like the RTC6715 itself) gives 1 MHz steps, matches vtxtable resolution, no frac spurs, and OpenVTx's `freq/40` arithmetic just becomes `freq/1000`. Reference: 8 MHz crystal as on the RTC boards, or a 25/26 MHz TCXO. [I]
 - Audio subcarrier(s): generate 6.0/6.5 MHz FM by MCU timer + varactor or skip. Most FPV VTX omit audio. [I]
 
-### 4.3 Candidate synthesiser ICs (jlcsearch 2026-08-24)
+### 4.3 Candidate synthesiser ICs
 
-| Part | Package | VCO fundamental | Vtune access | Out | LCSC | Stock | Verdict |
-|---|---|---|---|---|---|---|---|
-| MAX2871ETJ+T | TQFN-32 5x5 | 3 to 6 GHz, output 23.5 MHz to 6 GHz | CP and TUNE pins, external loop filter [P] | up to +5 dBm [P] | C7458627 | 752 | First choice. Covers 5645 to 5945 at fundamental. KVCO ~100 MHz/V. -101 dBc/Hz at 100 kHz open-loop VCO. 3.3 V, up to 200 mA with both outputs. [P] |
-| MAX2870ETJ+T | TQFN-32 5x5 | same, older, worse PN [I] | same | +5 dBm | C7454677 | 222 | Second source for the same footprint: MAX2871 datasheet states it is "fully pin and software-compatible with the MAX2870" [P] |
-| LMX2572RHAR | VQFN-40 6x6 | 3.2 to 6.4 GHz [P] | CPout and Vtune pins, external LF, needs >=1.5 nF at Vtune [P] | +4.5 dBm at 6.4 GHz [P] | C2665711 | 2220 | Viable alternate, best LCSC stock. Six VCO cores, KVCO 57 to 82 MHz/V in the FPV band [P]. The mandatory 1.5 nF at Vtune limits how you inject 6.5 MHz video (drive through ~10 ohm or inject before the cap) [I]. Larger package. |
-| LMX2582RHAR | VQFN-40 6x6 | max 5.5 GHz [P] | | | C2864397 | 90 | Out: does not reach 5.6 GHz. |
-| ADF4355BCPZ | LFCSP-32 5x5 | 3.4 to 6.8 GHz [P] | yes | -4 to +5 dBm | C578985 | 5 | Out on stock; needs 5 V VCO rail. KVCO ~15 MHz/V. |
-| ADF4356 / ADF4371 | 5x5 / 7x7 | 6.8 / 32 GHz | | | C578986 / C654704 | 1 / 10 | Out. |
-| HMC833LP6GE | QFN-40 6x6 | 1.5 to 3 GHz VCO + internal doubler to 6 GHz [I] | yes | | C514408 | 174 | Viable but bigger; doubled VCO. |
-| ADF4351BCPZ(-RL7) | LFCSP-32 5x5 | 2.2 to 4.4 GHz [P] | CP + VTUNE, external LF | -4 to +5 dBm | C654681 / C71362 | 289 / 191 | Needs external x2 doubler (see 5). |
-| ADF4350BCPZ-RL7 | LFCSP-32 | same as 4351, worse PN | | | C98705 | 323 | Doubler needed. |
-| LMX2487SQ | WQFN-24 4x4 | none, external VCO, PLL to 6 GHz | n/a | | C2876370 | 272 | For the discrete-VCO route (see 5). |
-| ADF4113 | TSSOP-16 / LFCSP-20 | none, external VCO, PLL to 4 GHz | n/a | | C654605 / C208137 | 20 / 15 | Integer-N, 4 GHz max: only with a 2.9 GHz VCO + doubler. Low stock. |
-| STW81200T | VFQFPN-36 6x6 | to 6 GHz | | | C1527287 | 9 | Low stock. |
-| Chinese clones | | | | | none found under ADF4351/MAX2871/PLL/synthesizer/频率合成器/锁相环/VCO/5.8GHz on jlcsearch [P] | | The only LCSC-native RF synth-class parts above 1 GHz are ADI/TI/Maxim/HMC/Mini-Circuits. |
+| Part | Package | VCO fundamental | Vtune access | Out | LCSC | Verdict |
+|---|---|---|---|---|---|---|
+| MAX2871ETJ+T | TQFN-32 5x5 | 3 to 6 GHz, output 23.5 MHz to 6 GHz | CP and TUNE pins, external loop filter [P] | up to +5 dBm [P] | C7458627 | First choice. Covers 5645 to 5945 at fundamental. KVCO ~100 MHz/V. -101 dBc/Hz at 100 kHz open-loop VCO. 3.3 V, up to 200 mA with both outputs. [P] |
+| MAX2870ETJ+T | TQFN-32 5x5 | same, older, worse PN [I] | same | +5 dBm | C7454677 | Second source for the same footprint: MAX2871 datasheet states it is "fully pin and software-compatible with the MAX2870" [P] |
+| LMX2572RHAR | VQFN-40 6x6 | 3.2 to 6.4 GHz [P] | CPout and Vtune pins, external LF, needs >=1.5 nF at Vtune [P] | +4.5 dBm at 6.4 GHz [P] | C2665711 | Viable alternate. Six VCO cores, KVCO 57 to 82 MHz/V in the FPV band [P]. The mandatory 1.5 nF at Vtune limits how you inject 6.5 MHz video (drive through ~10 ohm or inject before the cap) [I]. Larger package. |
+| LMX2582RHAR | VQFN-40 6x6 | max 5.5 GHz [P] | | | C2864397 | Out: does not reach 5.6 GHz. |
+| ADF4355BCPZ | LFCSP-32 5x5 | 3.4 to 6.8 GHz [P] | yes | -4 to +5 dBm | C578985 | Needs 5 V VCO rail. KVCO ~15 MHz/V. |
+| ADF4356 / ADF4371 | 5x5 / 7x7 | 6.8 / 32 GHz | | | C578986 / C654704 | Out. |
+| HMC833LP6GE | QFN-40 6x6 | 1.5 to 3 GHz VCO + internal doubler to 6 GHz [I] | yes | | C514408 | Viable but bigger; doubled VCO. |
+| ADF4351BCPZ(-RL7) | LFCSP-32 5x5 | 2.2 to 4.4 GHz [P] | CP + VTUNE, external LF | -4 to +5 dBm | C654681 / C71362 | Needs external x2 doubler (see 5). |
+| ADF4350BCPZ-RL7 | LFCSP-32 | same as 4351, worse PN | | | C98705 | Doubler needed. |
+| LMX2487SQ | WQFN-24 4x4 | none, external VCO, PLL to 6 GHz | n/a | | C2876370 | For the discrete-VCO route (see 5). |
+| ADF4113 | TSSOP-16 / LFCSP-20 | none, external VCO, PLL to 4 GHz | n/a | | C654605 / C208137 | Integer-N, 4 GHz max: only with a 2.9 GHz VCO + doubler. |
+| STW81200T | VFQFPN-36 6x6 | to 6 GHz | | | C1527287 | |
+| Chinese clones | | | | | none found under ADF4351/MAX2871/PLL/synthesizer/频率合成器/锁相环/VCO/5.8GHz on jlcsearch [P] | The only LCSC-native RF synth-class parts above 1 GHz are ADI/TI/Maxim/HMC/Mini-Circuits. |
 
 Datasheets: MAX2871 https://www.analog.com/media/en/technical-documentation/data-sheets/MAX2871.pdf , ADF4351 https://www.analog.com/media/en/technical-documentation/data-sheets/ADF4351.pdf , ADF4355 https://www.analog.com/media/en/technical-documentation/data-sheets/ADF4355.pdf , LMX2572 https://www.ti.com/lit/ds/symlink/lmx2572.pdf , HMC833 https://www.analog.com/media/en/technical-documentation/data-sheets/hmc833.pdf
 
@@ -161,85 +153,85 @@ Open before X214 can be designed in:
 
 ### 5.1 2.9 GHz synth + external doubler
 
-ADF4351/ADF4350 at 2822 to 2973 MHz, then x2. Doubling doubles deviation (helps: only 4 MHz p-p at the VCO) and adds 6 dB to phase noise [I]. Problems: no cheap doubler IC on LCSC (HMC575 is 3 to 4.5 GHz input, CY2-143+ 4 to 14 GHz, both low stock [P]); a passive or BJT doubler (BFP840/BFR193-class transistor driven into class C, output tank at 5.8 GHz, then the band-pass filter) costs 6 to 10 parts and 3 x 6 mm, and the fundamental leak at 2.9 GHz must be filtered to -60 dBc [I]. This is what the RTC6705 does internally (2.9 GHz VCO, "2G VCO" registers, "5G" pre-driver) [I from P]. Only worth it if the 6 GHz synths vanish; ADF4351 clones are not on LCSC either, so no cost advantage.
+ADF4351/ADF4350 at 2822 to 2973 MHz, then x2. Doubling doubles deviation (helps: only 4 MHz p-p at the VCO) and adds 6 dB to phase noise [I]. Problems: no cheap doubler IC on LCSC (HMC575 is 3 to 4.5 GHz input, CY2-143+ 4 to 14 GHz) [P]; a passive or BJT doubler (BFP840/BFR193-class transistor driven into class C, output tank at 5.8 GHz, then the band-pass filter) costs 6 to 10 parts and 3 x 6 mm, and the fundamental leak at 2.9 GHz must be filtered to -60 dBc [I]. This is what the RTC6705 does internally (2.9 GHz VCO, "2G VCO" registers, "5G" pre-driver) [I from P]. Only worth it if the 6 GHz synths vanish; ADF4351 clones are not on LCSC either, so no cost advantage.
 
 ### 5.2 Discrete VCO + PLL (pre-RTC6705 style)
 
 LCSC has an unexpected item: Innotion (Shenzhen) YSGM VCO modules, SMD 9x7x2 mm, 0 to 5 V tune, 4.2 to 6 V supply [P via LCSC product page]:
 
-| Part | LCSC | Range | Pout | Stock |
-|---|---|---|---|---|
-| YSGM556006 | C52043380 | 5320 to 6060 MHz | >= 6 dBm at 5 V | 1982 |
-| YSGMTC5800 | C52043383 | 5430 to 6060 MHz | >= 7 dBm at 5 V | 1901 |
-| YSGM515906 | C52043378 | not fetched, name suggests 5150 to 5900 [G] | | 1958 |
+| Part | LCSC | Range | Pout |
+|---|---|---|---|
+| YSGM556006 | C52043380 | 5320 to 6060 MHz | >= 6 dBm at 5 V |
+| YSGMTC5800 | C52043383 | 5430 to 6060 MHz | >= 7 dBm at 5 V |
+| YSGM515906 | C52043378 | not fetched, name suggests 5150 to 5900 [G] | |
 
-Phase noise, KVCO and pushing are not on the LCSC page [P]; the range implies ~150 MHz/V [I], so video drive is ~50 mVpp and supply noise matters. Lock it with LMX2487 (C2876370, 4x4, 272 stock, 6 GHz frac-N, external VCO) [P]. Core area: 9x7 VCO + 4x4 PLL + loop filter + reference, about 10 x 16 mm [I], so it misses the 10 x 10 target. This is architecturally the 2010-era Boscam/Airwave approach (see 5.3) with a module VCO. Lowest part count but two unknown-quality parts and a 5 V rail. A fully discrete transistor+varactor VCO at 5.8 GHz on JLCPCB FR-4 is not repeatable enough for assembly without per-unit tuning [I].
+Phase noise, KVCO and pushing are not on the LCSC page [P]; the range implies ~150 MHz/V [I], so video drive is ~50 mVpp and supply noise matters. Lock it with LMX2487 (C2876370, 4x4, 6 GHz frac-N, external VCO) [P]. Core area: 9x7 VCO + 4x4 PLL + loop filter + reference, about 10 x 16 mm [I], so it misses the 10 x 10 target. This is architecturally the 2010-era Boscam/Airwave approach (see 5.3) with a module VCO. Lowest part count but two unknown-quality parts and a 5 V rail. A fully discrete transistor+varactor VCO at 5.8 GHz on JLCPCB FR-4 is not repeatable enough for assembly without per-unit tuning [I].
 
 ### 5.3 What pre-RTC6705 VTXs used
 
 No documented 5.8 GHz FPV transmitter without an RTC6705 was found. Boscam TX5813 (10 mW) and TX5823 (200 mW) spec V1.3 dated 2010-09-02 (skytech.ir/DownLoad/File/6640_TX5823-Spec-V1.pdf, foxtechfpv.com/product/5.8G%20modules/tx5813/TX5813-Spec-V1.pdf): 8 channels 5705 to 5945 MHz on 3 parallel pins, 6.5 MHz audio subcarrier, 5 V 170 mA, 22x19 mm [P]. That 3-pin table is the RTC6705 pin-select mode and the chip datasheet predates the module (Sep 2007), so TX5813 = RTC6705, TX5823 = RTC6705 + PA [I]. Boscam TS351 (2012 manual, rigpix.com/atv/boscam_ts351_manual.pdf) is a TX5823 in a box [I]; TS832 was made by Skyzone (Oscar Liang 2014) [P], RTC6705 inside. ImmersionRC 25 mW (2010) was "based on an Airwave module" (retailer claim) [P]; Airwave AWM661TX/AWM6W5V_TX datasheets say "built-in worldwide 5.8GHz ISM band RF IC", PLL synthesiser, 3-bit channel pins, chip not named (airwave.com.tw/en/product/file/614397-1) [P], most likely RTC6705 [G]. Lawmate and FatShark "NexwaveRF": no internal photos on fccid.io, nothing verified [P].
 
-The only pre-integration architecture on record is amateur 5.7 GHz ATV: a 2.7 to 3 GHz VCO plus doubler or a 5.8 GHz VCO plus prescaler, locked by a 1.2 GHz PLL (Fujitsu MB15E03SL, 64/65 prescaler) or a 4 GHz PLL (ADF4113) with an external /2 or /4 (HMC433E, DC to 8 GHz), video summed into the tune line (YO4HFU, LMX2326-based builds) [P for the chips, G that any commercial FPV module used them]. Today: MB15E03 LCSC C21579 out of stock and obsolete at DigiKey [P]; ADF4113 20 pcs (C654605) [P]; HMC433E C455140 18 pcs [P]. Dead end for a JLCPCB build.
+The only pre-integration architecture on record is amateur 5.7 GHz ATV: a 2.7 to 3 GHz VCO plus doubler or a 5.8 GHz VCO plus prescaler, locked by a 1.2 GHz PLL (Fujitsu MB15E03SL, 64/65 prescaler) or a 4 GHz PLL (ADF4113) with an external /2 or /4 (HMC433E, DC to 8 GHz), video summed into the tune line (YO4HFU, LMX2326-based builds) [P for the chips, G that any commercial FPV module used them]. Today: MB15E03 is obsolete [P]. Dead end for a JLCPCB build.
 
-## 6. Output chain on LCSC (jlcsearch 2026-08-24)
+## 6. Output chain on LCSC
 
 A synth gives +5 dBm max. The RTC6705 gave +13 dBm, and existing VTX PA stages expect that. Two options: one 12 dB gain block to recreate the +13 dBm node and keep a known PA, or feed a 27 to 32 dB WLAN PA directly from the synth (5 dBm + 27 dB = 32 dBm before back-off, which is more than a 400 mW class needs; the PA bias/Vcc control sets the level as OpenVTx already does) [I].
 
-| Role | Part | Package | Spec | LCSC | Stock | Basic? |
-|---|---|---|---|---|---|---|
-| Gain block | TRF37A73IDSGR (TI) | WSON-8 2x2 | 1 MHz to 6 GHz, 12 dB, P1dB 14.5 dBm at 2 GHz (lower at 5.8 [G]), 3.3 V 65 mA | C2151364 | 5024 | no |
-| Gain block | TRF37C73IDSGT | WSON-8 2x2 | 18.5 dB, P1dB 16.5 dBm | C2654174 | 46 | no |
-| Gain block | GRF2505 (Guerrilla RF) | DFN-6 1.5x1.5 | 4 to 6 GHz LNA/driver, 11.3 dB, P1dB 19 dBm | C20616772 | 34 | no |
-| Gain block | PMA3-83LNW+ (Mini-Circuits) | QFN-12 | 0.4 to 8 GHz, 20.5 dB, P1dB 20.5 dBm, 5 V | C5200777 | 2013 | no |
-| PA 25 to 400 mW | SKY85712-21 (Skyworks) | QFN-16 3x3 | 5.15 to 5.85 GHz FEM: PA 27 dB, +19 to 20 dBm linear WLAN, switch P1dB ~25 dBm, 5 V 275 to 330 mA | C2654407 | 5 | no |
-| PA 25 to 400 mW | SKY85405-11 | QFN-20 4x4 | 5 GHz InGaP PA, 5 V; LCSC file is a 2-page brief, no gain/P1dB [P] | C2151489 | 100 | no |
-| PA 1 W class | QPA9501TR13 (Qorvo) | QFN-20 4x4 | 32 dB at 5800 MHz, P1dB 29.5 min / 33 typ dBm, 3.3 to 5 V 520 mA [P] | C2911573 | 261 | no |
-| PA 1 W class | TQP5525 (Qorvo) | QFN-20 4x4 | 32 dB, P1dB 32 dBm, 350 mA, power detector [P] | C471153 | 28 | no |
-| PA 1 W class, Chinese | GWQ5929A (GPowerTek) | QFN-20 4x4 | 31 dB, Psat 34 dBm [P] | C41410383 | 51 | no |
-| FEM | RFFM4558TR7 (Qorvo) | QFN-16 2.5x2.5 | 32 dB TX, 24 dBm MCS0, integrated filter + detector [P] | C43526386 | 30 | no |
-| Gain block | GVA-63+ (Mini-Circuits) | SOT-89 | 15.9 dB, P1dB +11.8 dBm at 6 GHz, 5 V 69 mA [P] | C3193270 | 6764 | no |
-| Gain block | GVA-83+ | SOT-89 | 12.3 dB, P1dB +18.1 dBm at 6 GHz, 5 V 72 mA [P] | C3193256 | 4 | no |
-| Gain block | TQP3M9037 (Qorvo) | DFN-8 2x2 | 0.7 to 6 GHz, 20 dB, P1dB 20 dBm (spec at 1.9 GHz) [P] | C415712 | 2477 | no |
-| Gain block | QPL9547TR7 (Qorvo) | DFN-8 2x2 | 0.1 to 6 GHz, 16.8 dB, P1dB +23 dBm at 5.1 GHz [P] | C5367093 | 0 LCSC / 2663 JLC | no |
-| Gain block | SKY65017-70LF | SOT-89 | 0.1 to 6 GHz, 20 dB / 20 dBm at 2 GHz, +-1.5 dB to 6 GHz, 5 V 120 mA [P] | C2649469 | 5345 | no |
-| PA 25 to 400 mW | SKY85717-11 | QFN-16 2.5x2.5 | 5 GHz, 28 dB | C2654452 | 41 | no |
-| PA 25 to 400 mW | SKY85743-21 | FEM | 5 GHz LNA+PA+switch | C5348950 | 729 | no |
-| PA 400 mW to 1 W | SE5004L-R (Skyworks) | QFN-20 4x4 | 5.15 to 5.85 GHz, 32 dB, P1dB 30 to 34 dBm, Psat 26 dBm at 5 V, 600 to 800 mA, power detector | C210263 | 1866 | no |
-| PA | QPA9501 (Qorvo) | QFN-20 4x4 | 5 GHz WiFi PA with detector | C2911573 | 263 | no |
-| PA | PHA-83W+ (Mini-Circuits) | SOT-89 | 50 MHz to 8 GHz, 15.7 dB, P1dB 23.3 dBm, 9 V | C20231740 | 72 | no |
-| Band-pass | RFBPF1608060K98Q1C (Walsin) | 1608 3P | 5150 to 5950 MHz, 0.6 dB IL, 40 dB rej [P] | C2442150 | 13370 | no |
-| Band-pass | DEA165538BT-2236B1-H / -2263A1-H (TDK) | 1608 3P | 5150 to 5925 MHz, 1.16 / 0.63 dB, 31.5 / 38 dB rej [P] | C2651072 / C2835388 | 925 / 100 | no |
-| Band-pass | DEA165363BT-2124A3 (TDK) | 1608 4P | 4900 to 5825 MHz, 1.1 dB, 49 dB rej [P] | C307897 | 7890 | no |
-| Band-pass | LFB185G37CF2D114 (Murata) | 1.6x0.8 4P | 4.9 to 5.84 GHz, 1.5 dB | C2766051 | 4706 | no |
-| Band-pass | BPF1608LM08R5000A (Yageo) | 1608 3P | 4900 to 5840 MHz, 1.5 dB, 35 dB [P] | C513637 | 3440 | no |
-| Low-pass | LFCN-5850+ (Mini-Circuits) | 3216 | DC to 5850, fco 6.54 GHz [P] | C2683450 | 100 | no |
-| Coupler | TFSC06054125-2111C1X (TDK) | 0605 | 5.15 to 5.85 GHz directional coupler, for a power detector [P] | C2833716 | 7464 | no |
-| Triplexer as BPF | TPX255850MT-7013A3 (TDK) | 2.5x2.0 | high band port 5150 to 5850 MHz, 0.35 dB IL, 13 to 28 dB rejection | C531312 | 3795 | no |
-| Band-pass | BFCN-5750+ (Mini-Circuits) | 3.2x1.6 | 5650 to 5850 MHz, 1.84 dB | C4989833 | 139 | no |
-| Band-pass | BFCG-5600+ | 2x1.2 | 5150 to 5990 MHz, 1.2 dB | C4989507 | 6 | no |
-| Low-pass | LFCN-6000+ (Mini-Circuits) | 3.2x1.6 | fc 6.8 GHz | C879870 | 74 | no |
-| Not on LCSC | RFPA5542 (Qorvo, BetaFPV PA): EOL announced 2023-10-18, DigiKey none [P]. SKY85747-11 (34.5 dB, 27 dBm MCS0, the best fit) not on LCSC or DigiKey [P]. SKY65135 and SE2623L are 2.4 GHz parts [P]. Richwave RTC76401/76402S not indexed [P]. Johanson 5515BP15B200 none; 5515BP15B0725001E 5150 to 5875 MHz 0805 is DigiKey only [P]. | | | | | |
+| Role | Part | Package | Spec | LCSC | Basic? |
+|---|---|---|---|---|---|
+| Gain block | TRF37A73IDSGR (TI) | WSON-8 2x2 | 1 MHz to 6 GHz, 12 dB, P1dB 14.5 dBm at 2 GHz (lower at 5.8 [G]), 3.3 V 65 mA | C2151364 | no |
+| Gain block | TRF37C73IDSGT | WSON-8 2x2 | 18.5 dB, P1dB 16.5 dBm | C2654174 | no |
+| Gain block | GRF2505 (Guerrilla RF) | DFN-6 1.5x1.5 | 4 to 6 GHz LNA/driver, 11.3 dB, P1dB 19 dBm | C20616772 | no |
+| Gain block | PMA3-83LNW+ (Mini-Circuits) | QFN-12 | 0.4 to 8 GHz, 20.5 dB, P1dB 20.5 dBm, 5 V | C5200777 | no |
+| PA 25 to 400 mW | SKY85712-21 (Skyworks) | QFN-16 3x3 | 5.15 to 5.85 GHz FEM: PA 27 dB, +19 to 20 dBm linear WLAN, switch P1dB ~25 dBm, 5 V 275 to 330 mA | C2654407 | no |
+| PA 25 to 400 mW | SKY85405-11 | QFN-20 4x4 | 5 GHz InGaP PA, 5 V; LCSC file is a 2-page brief, no gain/P1dB [P] | C2151489 | no |
+| PA 1 W class | QPA9501TR13 (Qorvo) | QFN-20 4x4 | 32 dB at 5800 MHz, P1dB 29.5 min / 33 typ dBm, 3.3 to 5 V 520 mA [P] | C2911573 | no |
+| PA 1 W class | TQP5525 (Qorvo) | QFN-20 4x4 | 32 dB, P1dB 32 dBm, 350 mA, power detector [P] | C471153 | no |
+| PA 1 W class, Chinese | GWQ5929A (GPowerTek) | QFN-20 4x4 | 31 dB, Psat 34 dBm [P] | C41410383 | no |
+| FEM | RFFM4558TR7 (Qorvo) | QFN-16 2.5x2.5 | 32 dB TX, 24 dBm MCS0, integrated filter + detector [P] | C43526386 | no |
+| Gain block | GVA-63+ (Mini-Circuits) | SOT-89 | 15.9 dB, P1dB +11.8 dBm at 6 GHz, 5 V 69 mA [P] | C3193270 | no |
+| Gain block | GVA-83+ | SOT-89 | 12.3 dB, P1dB +18.1 dBm at 6 GHz, 5 V 72 mA [P] | C3193256 | no |
+| Gain block | TQP3M9037 (Qorvo) | DFN-8 2x2 | 0.7 to 6 GHz, 20 dB, P1dB 20 dBm (spec at 1.9 GHz) [P] | C415712 | no |
+| Gain block | QPL9547TR7 (Qorvo) | DFN-8 2x2 | 0.1 to 6 GHz, 16.8 dB, P1dB +23 dBm at 5.1 GHz [P] | C5367093 | no |
+| Gain block | SKY65017-70LF | SOT-89 | 0.1 to 6 GHz, 20 dB / 20 dBm at 2 GHz, +-1.5 dB to 6 GHz, 5 V 120 mA [P] | C2649469 | no |
+| PA 25 to 400 mW | SKY85717-11 | QFN-16 2.5x2.5 | 5 GHz, 28 dB | C2654452 | no |
+| PA 25 to 400 mW | SKY85743-21 | FEM | 5 GHz LNA+PA+switch | C5348950 | no |
+| PA 400 mW to 1 W | SE5004L-R (Skyworks) | QFN-20 4x4 | 5.15 to 5.85 GHz, 32 dB, P1dB 30 to 34 dBm, Psat 26 dBm at 5 V, 600 to 800 mA, power detector | C210263 | no |
+| PA | QPA9501 (Qorvo) | QFN-20 4x4 | 5 GHz WiFi PA with detector | C2911573 | no |
+| PA | PHA-83W+ (Mini-Circuits) | SOT-89 | 50 MHz to 8 GHz, 15.7 dB, P1dB 23.3 dBm, 9 V | C20231740 | no |
+| Band-pass | RFBPF1608060K98Q1C (Walsin) | 1608 3P | 5150 to 5950 MHz, 0.6 dB IL, 40 dB rej [P] | C2442150 | no |
+| Band-pass | DEA165538BT-2236B1-H / -2263A1-H (TDK) | 1608 3P | 5150 to 5925 MHz, 1.16 / 0.63 dB, 31.5 / 38 dB rej [P] | C2651072 / C2835388 | no |
+| Band-pass | DEA165363BT-2124A3 (TDK) | 1608 4P | 4900 to 5825 MHz, 1.1 dB, 49 dB rej [P] | C307897 | no |
+| Band-pass | LFB185G37CF2D114 (Murata) | 1.6x0.8 4P | 4.9 to 5.84 GHz, 1.5 dB | C2766051 | no |
+| Band-pass | BPF1608LM08R5000A (Yageo) | 1608 3P | 4900 to 5840 MHz, 1.5 dB, 35 dB [P] | C513637 | no |
+| Low-pass | LFCN-5850+ (Mini-Circuits) | 3216 | DC to 5850, fco 6.54 GHz [P] | C2683450 | no |
+| Coupler | TFSC06054125-2111C1X (TDK) | 0605 | 5.15 to 5.85 GHz directional coupler, for a power detector [P] | C2833716 | no |
+| Triplexer as BPF | TPX255850MT-7013A3 (TDK) | 2.5x2.0 | high band port 5150 to 5850 MHz, 0.35 dB IL, 13 to 28 dB rejection | C531312 | no |
+| Band-pass | BFCN-5750+ (Mini-Circuits) | 3.2x1.6 | 5650 to 5850 MHz, 1.84 dB | C4989833 | no |
+| Band-pass | BFCG-5600+ | 2x1.2 | 5150 to 5990 MHz, 1.2 dB | C4989507 | no |
+| Low-pass | LFCN-6000+ (Mini-Circuits) | 3.2x1.6 | fc 6.8 GHz | C879870 | no |
+| Not on LCSC | RFPA5542 (Qorvo, BetaFPV PA): EOL announced 2023-10-18, DigiKey none [P]. SKY85747-11 (34.5 dB, 27 dBm MCS0, the best fit) not on LCSC or DigiKey [P]. SKY65135 and SE2623L are 2.4 GHz parts [P]. Richwave RTC76401/76402S not indexed [P]. Johanson 5515BP15B200 none; 5515BP15B0725001E 5150 to 5875 MHz 0805 is DigiKey only [P]. | | | | |
 
 Observations:
 - No JLCPCB basic part in this table; everything is extended (one-off feeder fee each) [P].
 - Every cheap 5 GHz PA is a WLAN part rated 5150 to 5850 or 5925 MHz. Band E top (5945 MHz) and Raceband 8 (5917 MHz) sit at or above the rated band; gain roll-off there is a few dB and unspecified [I]. Filters: pick the Walsin RFBPF1608060K98Q1C (5150 to 5950) or TDK DEA165538 (5150 to 5925) so the whole FPV table is inside the passband; the 4900 to 5840 parts clip band E high channels [I].
-- 25 mW EU build: MAX2871 plus one gain block, no PA. The +5 dBm output figure is specified at 3000 MHz, so section 8.5 budgets +2 dBm at 5.8 GHz, which needs about 16 dB of gain to reach +14 dBm at the connector. 400 mW: add SE5004L or QPA9501 (both 32 dB, in stock) with Vcc/bias from the MCU PWM as OpenVTx already does [I].
+- 25 mW EU build: MAX2871 plus one gain block, no PA. The +5 dBm output figure is specified at 3000 MHz, so section 8.5 budgets +2 dBm at 5.8 GHz, which needs about 16 dB of gain to reach +14 dBm at the connector. 400 mW: add SE5004L or QPA9501 (both 32 dB) with Vcc/bias from the MCU PWM as OpenVTx already does [I].
 - Harmonics: a synth's square-ish output has strong 2nd/3rd harmonics (MAX2871 datasheet: -40 dBc second, -34 dBc third at the fundamental output [P]); the RTC6705 spec was -60 dBc after its reference filter, so the low-pass or band-pass after the gain block is mandatory, and a second one after the PA for the 400 mW build [I].
 
 ## 7. Candidate approaches compared
 
-| Approach | Core parts | LCSC / stock | Core area | Modulation | Firmware effort | Risk |
+| Approach | Core parts | LCSC | Core area | Modulation | Firmware effort | Risk |
 |---|---|---|---|---|---|---|
-| A. Keep RTC6705(A) | RTC6705A, 8 MHz xtal | LCSC C913074 0 stock | 6x6 QFN + 3 parts, 8x8 mm | proven | none (OpenVTx as is) | single source, no authorised stock, no future |
-| B. MAX2871 (or MAX2870) fundamental synth, video into TUNE | MAX2871, 26 MHz TCXO (REF_IN minimum is 10 MHz, so no 8 MHz crystal), loop filter, unity-gain video buffer, Cinj, mute | C7458627, 752; DigiKey 8.5k | ~9x9 mm | KVCO 100 MHz/V, 39 pF into TUNE gives +-3.8 MHz from 1 Vpp; loop BW 505 Hz; manual VCO band select | new driver: 6 x 32-bit registers, integer-N, band table; SmartAudio/Tramp/MSP layers unchanged | KVCO per band changes deviation; VAS unusable at this loop bandwidth (8.4); 200 mA at 3.3 V vs 95 mA |
-| C. LMX2572 fundamental synth, same modulation | LMX2572RHAR + same periphery | C2665711, 2220; DigiKey 26 wk | ~10x10 mm | KVCO 57 to 82 MHz/V; Vtune pin needs 1.5 nF shunt which fights 6.5 MHz injection | new driver, ~110 registers but TI gives a TICS Pro register dump | bigger package, less community use, injection point awkward |
-| D. ADF4351 at 2.9 GHz + discrete x2 doubler | ADF4351 + BJT doubler + 5.8 GHz tank + BPF | C654681, 289 | 5x5 + 3x6 doubler, ~10x12 mm | 4 MHz p-p at VCO, 40 MHz/V, 100 mVpp; doubler doubles PN | driver exists in many hobby projects | more RF parts than B, fundamental leak, no reason to prefer |
-| E. Innotion YSGM VCO module + LMX2487 PLL | YSGM556006 + LMX2487 + loop filter + ref | C52043380 1982; C2876370 272 | 9x7 + 4x4, ~10x16 mm | ~150 MHz/V [I], 50 mVpp; supply pushing unknown | LMX2487 driver, simple | unknown phase noise and pushing, 5 V rail, exceeds area target, module vendor risk |
+| A. Keep RTC6705(A) | RTC6705A, 8 MHz xtal | LCSC C913074| 6x6 QFN + 3 parts, 8x8 mm | proven | none (OpenVTx as is) | single source, no authorised stock, no future |
+| B. MAX2871 (or MAX2870) fundamental synth, video into TUNE | MAX2871, 26 MHz TCXO (REF_IN minimum is 10 MHz, so no 8 MHz crystal), loop filter, unity-gain video buffer, Cinj, mute | C7458627 | ~9x9 mm | KVCO 100 MHz/V, 39 pF into TUNE gives +-3.8 MHz from 1 Vpp; loop BW 505 Hz; manual VCO band select | new driver: 6 x 32-bit registers, integer-N, band table; SmartAudio/Tramp/MSP layers unchanged | KVCO per band changes deviation; VAS unusable at this loop bandwidth (8.4); 200 mA at 3.3 V vs 95 mA |
+| C. LMX2572 fundamental synth, same modulation | LMX2572RHAR + same periphery | C2665711 | ~10x10 mm | KVCO 57 to 82 MHz/V; Vtune pin needs 1.5 nF shunt which fights 6.5 MHz injection | new driver, ~110 registers but TI gives a TICS Pro register dump | bigger package, less community use, injection point awkward |
+| D. ADF4351 at 2.9 GHz + discrete x2 doubler | ADF4351 + BJT doubler + 5.8 GHz tank + BPF | C654681| 5x5 + 3x6 doubler, ~10x12 mm | 4 MHz p-p at VCO, 40 MHz/V, 100 mVpp; doubler doubles PN | driver exists in many hobby projects | more RF parts than B, fundamental leak, no reason to prefer |
+| E. Innotion YSGM VCO module + LMX2487 PLL | YSGM556006 + LMX2487 + loop filter + ref | C52043380; C2876370| 9x7 + 4x4, ~10x16 mm | ~150 MHz/V [I], 50 mVpp; supply pushing unknown | LMX2487 driver, simple | unknown phase noise and pushing, 5 V rail, exceeds area target, module vendor risk |
 | F. Fully discrete transistor+varactor VCO + PLL | BFP840-class + SMV varactor + LMX2487 | parts on LCSC | 8x8 + 4x4 | direct varactor drive | as E | not repeatable on JLCPCB FR-4 without tuning, EMC spurs; only for hobby builds |
 
 ## 8. The design
 
-Decisions taken 2026-08-24: FPV table only, 5645 to 5945 MHz, no 4.9 to 6.0 GHz wideband and no 3.3 GHz second band. MAX2871 for the prototype, with the MAX2870 as the pin- and software-compatible fallback [P] and the domestic parts of 4.4 pursued in parallel. LMX2572 stays the second-source layout if Maxim stock disappears; different footprint, so a board variant rather than a swap.
+Decisions taken 2026-08-24: FPV table only, 5645 to 5945 MHz, no 4.9 to 6.0 GHz wideband and no 3.3 GHz second band. MAX2871 for the prototype, with the MAX2870 as the pin- and software-compatible fallback [P] and the domestic parts of 4.4 pursued in parallel. LMX2572 stays the second-source layout if the Maxim parts become unavailable; different footprint, so a board variant rather than a swap.
 
 Every value in this section comes from the MAX2871 datasheet or is computed from it. The design targets the same job the RTC6705 does, not more.
 
@@ -307,9 +299,9 @@ Cost of this: zero parts, some firmware. The alternative, an analog switch that 
 
 MAX2871 outputs are differential open-collector and need an RF choke or a 50 ohm pullup per side [P]. Single-ended off RFOUTA with a choke, RFOUTB tied to VCC_RF. APWR = 11 gives +5 dBm, but that is specified at 3000 MHz [P]; budget +2 dBm at 5.8 GHz until measured.
 
-Harmonics at the fundamental output are -40 dBc second and -34 dBc third [P]. The RTC6705 delivered -60 dBc after its reference filter [P], so a band-pass after the synth is mandatory, not a nicety. The Walsin RFBPF1608060K98Q1C (5150 to 5950 MHz, 0.6 dB, 40 dB rejection, 13k stock) covers the entire FPV table with margin and does it in an 1608.
+Harmonics at the fundamental output are -40 dBc second and -34 dBc third [P]. The RTC6705 delivered -60 dBc after its reference filter [P], so a band-pass after the synth is mandatory, not a nicety. The Walsin RFBPF1608060K98Q1C (5150 to 5950 MHz, 0.6 dB, 40 dB rejection) covers the entire FPV table with margin and does it in an 1608.
 
-- 25 mW EU build: 25 mW is +14 dBm at the connector. The synth's +2 dBm plus TRF37A73's 12 dB lands at +12.4 dBm after the band-pass and connector, which is 17 mW, and APWR only trims downward, so that combination cannot reach the target. Use a higher-gain block and trim down instead: QPL9547 (16.8 dB, P1dB +23 dBm specified at 5.1 GHz, DFN-8 2x2, 2663 at JLCPCB) gives about +17 dBm, leaving 3 dB of APWR headroom. SKY65017-70LF (20 dB, flat to +-1.5 dB at 6 GHz, SOT-89, 5 V 120 mA, 5345 stock) is the alternative. GVA-63+ is out: its P1dB is +11.8 dBm at 6 GHz, below the target. No PA on this build.
+- 25 mW EU build: 25 mW is +14 dBm at the connector. The synth's +2 dBm plus TRF37A73's 12 dB lands at +12.4 dBm after the band-pass and connector, which is 17 mW, and APWR only trims downward, so that combination cannot reach the target. Use a higher-gain block and trim down instead: QPL9547 (16.8 dB, P1dB +23 dBm specified at 5.1 GHz, DFN-8 2x2) gives about +17 dBm, leaving 3 dB of APWR headroom. SKY65017-70LF (20 dB, flat to +-1.5 dB at 6 GHz, SOT-89, 5 V 120 mA) is the alternative. GVA-63+ is out: its P1dB is +11.8 dBm at 6 GHz, below the target. No PA on this build.
 - 400 mW to 1 W build: add QPA9501 after the first band-pass (32 dB at 5800 MHz, P1dB 29.5 dBm min, 33 dBm typ [P]), then a second band-pass or low-pass. Power is set by PA bias from the MCU PWM exactly as OpenVTx already does, so `target_set_power_dB` and its per-board table carry over unchanged.
 
 Pit mode: MTLD (register 4 bit 10) mutes the outputs whenever digital lock detect is low, and muted output power is -40 dBm [P]. That replaces OpenVTx's "PA off, wait 500 ms, PA on" dance with a hardware interlock. Keep the PA bias at zero on top of it, since -40 dBm through a 32 dB PA is still -8 dBm.
@@ -346,7 +338,7 @@ Synth, TCXO, loop filter, video buffer, Cinj, u.FL, and any MCU with SPI. Measur
 
 ### 8.9 Supply
 
-The RTC6705 has no authorised distributor stock and no second source. The synthesiser route trades a higher part count for real stock, a public datasheet, a pin-compatible second source (MAX2870), and 11 dB better phase noise. The domestic route of 4.4 reduces the part count further, if the parts turn out to be buyable.
+The RTC6705 has no authorised distributor stock and no second source. The synthesiser route trades a higher part count for an available part, a public datasheet, a pin-compatible second source (MAX2870), and 11 dB better phase noise. The domestic route of 4.4 reduces the part count further, if the parts turn out to be buyable.
 
 Block diagram:
 
@@ -387,5 +379,4 @@ Still open:
 - Divimath's actual architecture is undisclosed. Whether Foxeer, iFlight, Rush, TBS, Happymodel or Walksnail analog VTX use the RTC6705 is unresolved; section 1.1 argues they can, not that they do. No teardown or FCC internal photo was found for any of them.
 - Innotion YSGM VCO phase noise, pushing and KVCO are not on the LCSC page.
 - 5 GHz WLAN PA and ceramic filter behaviour above 5850 MHz is outside their rated band, no data. Band E channel 8 at 5945 MHz and Raceband 8 at 5917 MHz are both affected.
-- LCSC stock figures are jlcsearch mirror values on 2026-08-24; DigiKey stock is from the same day.
 - EU SRD 5725 to 5875 MHz at 25 mW e.i.r.p. is confirmed only through search snippets of CEPT and ECO pages, not the current ERC/REC 70-03 Annex 1 text.
