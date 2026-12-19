@@ -4,11 +4,11 @@
 
 Open-source 5.8GHz analog video transmitter with software-defined OSD, based on [OpenOSD-X](https://github.com/OpenOSD-X) firmware.
 
-Early stage: parts are selected and project-local libraries are in place. Schematic and layout are not started yet. The full design reference lives in [hardware/DESIGN.md](hardware/DESIGN.md); third-party datasheets and the OpenOSD-X reference schematic are linked from its Reference Documents section.
+The full design reference lives in [hardware/DESIGN.md](hardware/DESIGN.md); third-party datasheets and the OpenOSD-X reference schematic are linked from its Reference Documents section.
 
 ## Design intent
 
-None of this is in a schematic yet. It is what the design reference in [hardware/DESIGN.md](hardware/DESIGN.md) specifies.
+Targets from [hardware/DESIGN.md](hardware/DESIGN.md), not measurements.
 
 ### RF
 - RTC6705 5.8GHz FM synthesizer: 40+ channels (A/B/E/F/R bands)
