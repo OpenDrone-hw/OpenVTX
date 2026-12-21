@@ -7,7 +7,7 @@ Open-source 5.8GHz analog VTX with software-defined OSD. 20x20mm, 4-layer, 2S-6S
 | IC | Part | LCSC | Package | Notes |
 |----|------|------|---------|-------|
 | MCU | STM32G431KBU6 | C529358 | QFN-32 5x5mm | Native OpenOSD-X target. |
-| RF Synth | RTC6705 | C913074 | QFN-40 6x6mm | Consign. No alternative exists. |
+| RF Synth | RTC6705 | C913074 | QFN-40 6x6mm | Single source, see [research/rtc6705-replacement.md](../research/rtc6705-replacement.md). |
 | FEM | SKY85743-21 | C5348950 | LGA-24 3x5mm | 5V supply! Max +10dBm input! |
 | Buck 5V | LMR51420YDDCR | C5383002 | SOT-23-6 | 1.1MHz, PFM. |
 | LDO 3.3V | TLV75733PDRVR | C2868428 | WSON-6 2x2mm | 1A, 6.5uVrms noise |
@@ -45,13 +45,6 @@ Open-source 5.8GHz analog VTX with software-defined OSD. 20x20mm, 4-layer, 2S-6S
 | 100k | C25741 | Buck FB top (RFBT), pulldowns |
 | 510k | C11616 | Video bias |
 | 560k | C25864 | Video bias |
-
-## Consign Parts (1, source externally and supply to JLCPCB)
-
-- **RTC6705**: listed on LCSC as C913074 with 0 stock (checked 2026-10-02). No alternative part exists; see [research/rtc6705-replacement.md](../research/rtc6705-replacement.md).
-
-STM32G431KBU6 (C529358) and LMR51420YDDCR (C5383002) are in stock at LCSC and in the
-JLCPCB assembly library (checked 2026-08-05): order via JLCPCB assembly, no consign needed.
 
 ## SKY85743-21 Pinout and Design Info
 
