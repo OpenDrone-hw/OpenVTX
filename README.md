@@ -47,8 +47,7 @@ OpenVTX/
 │   ├── OpenVTX.kicad_pro
 │   ├── lib.kicad_sym       ← 14 symbols (project-local)
 │   ├── lib.pretty/         ← 14 footprints (project-local)
-│   ├── lib.3dshapes/       ← 3D models
-│   └── tools/              ← Python scripts
+│   └── lib.3dshapes/       ← 3D models
 ├── reference/
 │   └── datasheets/         ← SKY85743-21 pinout extraction
 └── research/               ← RTC6705 replacement study
