@@ -27,6 +27,7 @@ chosen and the project libraries exist; there is no schematic and no board yet.
 
 | Document | Source |
 |---|---|
+| First design calculations: passives, attenuator, buck, layout. Issues #23, #24 and #25 show faults in them | [DESIGN.md at b35869a](https://github.com/OpenDrone-hw/OpenVTX/blob/b35869a/hardware/DESIGN.md) |
 | OpenOSD-X reference schematic (RTC6705 + RTC6671) | [OpenOSD-X `doc/043_OpenOSD-X_REFERENCE.pdf`](https://github.com/OpenOSD-X/OpenOSD-X/blob/main/doc/043_OpenOSD-X_REFERENCE.pdf) |
 | VPD calibration table format and example | [OpenOSD-X `doc/vpd_table.pdf`](https://github.com/OpenOSD-X/OpenOSD-X/blob/main/doc/vpd_table.pdf) |
 | System block diagram | [OpenOSD-X `doc/Connection.png`](https://github.com/OpenOSD-X/OpenOSD-X/blob/main/doc/Connection.png) |
