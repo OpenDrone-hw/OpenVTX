@@ -12,7 +12,7 @@ Open-source 5.8GHz analog video transmitter with software-defined OSD, based on 
 | Input | 2S to 6S |
 | Video | 5.8 GHz analog, about 500 mW |
 | OSD | In software |
-| Control | MSP DisplayPort over UART, SmartAudio as fallback |
+| Control | MSP DisplayPort over UART, SmartAudio V2.1 as fallback |
 | Camera supply | 5 V out |
 
 Parts and reference documents: [AGENTS.md](AGENTS.md). Open questions and

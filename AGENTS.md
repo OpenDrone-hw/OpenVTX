@@ -12,7 +12,7 @@ chosen and the project libraries exist; there is no schematic and no board yet.
 | RF Synth | RTC6705 | C913074 | QFN-40 6x6mm | Single source, see [research/rtc6705-replacement.md](research/rtc6705-replacement.md). |
 | FEM | SKY85743-21 | C5348950 | LGA-24 3x5mm | 5V supply! Max +10dBm input! |
 | Buck 5V | LMR51420YDDCR | C5383002 | SOT-23-6 | 1.1MHz, PFM. |
-| LDO 3.3V | TLV75733PDRVR | C2868428 | WSON-6 2x2mm | 1A, 6.5uVrms noise |
+| LDO 3.3V | TLV75733PDRVR | C2868428 | WSON-6 2x2mm | 1A |
 | Rev Pol | AO3401A | C15127 | SOT-23 2.9x1.6mm | -30V |
 | NTC | NCP15XH103F03RC | C77131 | 0402 | 10kOhm, B=3380K |
 | Crystal | 8MHz 3225 | C367183 | SMD 3225 | For RTC6705 |
