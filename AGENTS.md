@@ -1,8 +1,7 @@
 # OpenVTX
 
 5.8 GHz analog video transmitter with a software-defined OSD, built for the
-[OpenOSD-X](https://github.com/OpenOSD-X) firmware on an STM32G431. Parts are
-chosen and the project libraries exist; there is no schematic and no board yet.
+[OpenOSD-X](https://github.com/OpenOSD-X) firmware on an STM32G431.
 
 ## Parts
 
@@ -41,14 +40,13 @@ chosen and the project libraries exist; there is no schematic and no board yet.
 
 | | |
 |---|---|
-| KiCad project | `hardware/OpenVTX.kicad_pro`; no `.kicad_sch` or `.kicad_pcb` exists |
-| Local library | `hardware/lib.kicad_sym` (14 symbols), `hardware/lib.pretty/` (14 footprints), `hardware/lib.3dshapes/`, nickname `lib` |
+| KiCad project | `hardware/OpenVTX.kicad_pro` |
+| Local library | `hardware/lib.kicad_sym`, `hardware/lib.pretty/`, `hardware/lib.3dshapes/`, nickname `lib` |
 | Research | `research/`: technical notes, reference material not decisions; the RTC6705 replacement study is [research/rtc6705-replacement.md](research/rtc6705-replacement.md) |
 
 ## Environment
 
-There is no schematic or board to check yet. Once they exist, the ERC, DRC
-and netlist commands in
+The ERC, DRC and netlist commands in
 [hardware-template](https://github.com/OpenDrone-hw/hardware-template/blob/main/AGENTS.md#environment)
 apply to the schematic and board files beside `hardware/OpenVTX.kicad_pro`.
 

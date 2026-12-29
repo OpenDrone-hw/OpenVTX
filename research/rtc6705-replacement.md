@@ -1,6 +1,6 @@
 # Replacing the RTC6705 in a 5.8 GHz analog FPV VTX
 
-Research note, 2026-08-24, second pass the same day after the MAX2871 datasheet was read in full and the market premise was re-checked.
+Research note, 2026-08-24.
 Tags: [P] primary source read directly, [I] inferred from primary data, [G] guess, unverified.
 MAX2871 numbers in section 8 are from the datasheet 19-6547 Rev 2, mirrored at
 https://datasheet.lcsc.com/datasheet/pdf/7df3658eebf9adf710f9045737cdc8ae.pdf (analog.com blocks non-browser fetches). [P]
@@ -126,7 +126,7 @@ Datasheets: MAX2871 https://www.analog.com/media/en/technical-documentation/data
 
 Core area estimate for MAX2871 route [I]: 5x5 QFN + loop filter (3 caps, 2 R, 0402) + TCXO/crystal (2016 or 3225) + video summing network (3 parts) + output DC block and 3.3 V decoupling. About 9 x 9 mm excluding the MCU. LMX2572: 6x6 plus the same, about 10 x 10 mm.
 
-### 4.4 Domestic Chinese synthesisers (off-LCSC, added on the second pass)
+### 4.4 Domestic Chinese synthesisers (off-LCSC)
 
 The LCSC-only sweep in 4.3 found no low-cost part. Dropping that constraint changes the picture, because the Chinese domestic RF industry has integrated-VCO synthesisers that never reach LCSC and are sold through 世强 (Sekorm) and the vendors' own agents.
 
@@ -231,7 +231,7 @@ Observations:
 
 ## 8. The design
 
-Decisions taken 2026-08-24: FPV table only, 5645 to 5945 MHz, no 4.9 to 6.0 GHz wideband and no 3.3 GHz second band. MAX2871 for the prototype, with the MAX2870 as the pin- and software-compatible fallback [P] and the domestic parts of 4.4 pursued in parallel. LMX2572 stays the second-source layout if the Maxim parts become unavailable; different footprint, so a board variant rather than a swap.
+FPV table only, 5645 to 5945 MHz, no 4.9 to 6.0 GHz wideband and no 3.3 GHz second band. MAX2871, with the MAX2870 as the pin- and software-compatible fallback [P]. LMX2572 is the second-source layout if the Maxim parts become unavailable; different footprint, so a board variant rather than a swap.
 
 Every value in this section comes from the MAX2871 datasheet or is computed from it. The design targets the same job the RTC6705 does, not more.
 
@@ -363,10 +363,6 @@ Block diagram:
 In the EU the 5725 to 5875 MHz non-specific SRD band (ERC/REC 70-03 Annex 1, EN 300 440) allows 25 mW e.i.r.p.; FPV bands A/B/E/F/R span 5645 to 5945 MHz, so channels below 5725 (E band low, Raceband 1 and 2) and above 5875 (E band high, Raceband 8) are outside the SRD band and only tolerated because nobody enforces it against hobbyists [P for the band limits via CEPT EFIS/ECO docs, I for the FPV channel overlap]. A discrete synthesiser changes the emissions picture in three ways: the synth output has a harmonic content the RTC6705's internal pre-driver plus reference filter cleaned to -60 dBc, so an explicit filter after the gain block is not optional; a fractional-N modulator adds spurs at PFD-related offsets that can land in adjacent FPV channels and must be verified in-band with the 21 MHz Carson bandwidth; and reference/TCXO harmonics and the MCU clock ride on the tune node as FM sidebands unless the loop filter and supply are clean. Because the RF path is now three chips instead of one, the shielding can (a single RF can over synth + gain block + filter) is what makes EN 300 440 spurious limits (-30 dBm above 1 GHz, 4 nW e.r.p.) passable without measurement surprises [I]. Frequency agility beyond the FPV table (the Divimath selling point) is an emissions liability under CE: firmware should hard-limit to 5645 to 5945 or, for a strictly compliant SKU, 5725 to 5875.
 
 ## 10. Unverified
-
-Resolved on the second pass, no longer open: MAX2871 KVCO (100 MHz/V), harmonics (-40 / -34 dBc), phase noise, charge-pump formula and RSET range, PFD and REF_IN limits, tune voltage window, frequency pushing and pulling, VAS clock, manual band select, Tune ADC transfer function and the register map are all read directly from the datasheet now.
-
-Still open:
 
 - **The central one.** No source anywhere describes composite video summed into a MAX2871 or ADF4351 tune node. The ADF4351 audio thread confirms the loop's high-pass behaviour and nothing else. The 500 Hz loop bandwidth, the clamp argument in 8.2 and the deviation figure are engineering expectations. Section 8.8 exists to settle them.
 - FPV video deviation (about +-4 MHz) and receiver IF bandwidth (20 to 27 MHz) are community figures. The RTC6705 datasheet does not state deviation; the RTC6715 datasheet gives 480 MHz IF and a +-2.5 MHz test deviation only.
